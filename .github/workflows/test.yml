@@ -35,17 +35,17 @@ jobs:
       matrix:
         include:
           # Ubuntu full matrix over every supported version.
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             python-version: "3.9"
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             python-version: "3.10"
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             python-version: "3.11"
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             python-version: "3.12"
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             python-version: "3.13"
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             python-version: "3.14"
           # Windows/macOS matrix edges (oldest + newest supported).
           - os: windows-latest
@@ -71,7 +71,7 @@ jobs:
   benchmark:
     # Reproducible core timings only; OCR/font sweeps remain remote manual jobs.
     name: Benchmark (py${{ matrix.python-version }}, ubuntu)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -96,7 +96,7 @@ jobs:
   docs:
     # Exercise the same strict docs gate before a release tag is cut.
     name: Build documentation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
