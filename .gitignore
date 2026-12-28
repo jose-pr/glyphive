@@ -33,3 +33,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.traineddata
+
+# examples/gallery.py makes these.
+/examples/gallery/*.docx
+/examples/gallery/*.pdf
