@@ -204,10 +204,10 @@ class Create(LoggingArgs):
     ("--character-spacing",)
 
     line_width: "_ty.Optional[str]" = None
-    "Codec payload characters per row: 'auto' (OCR-measured-safe cap, ≤ the "
+    "Codec payload characters per row: 'auto' (OCR-measured-safe cap, <= the "
     "60-char safe width; the default), 'max' (largest row that physically fits "
     "the font/size/margins — may exceed 60 and is NOT OCR-verified), or an "
-    "explicit integer ≥ 2. An integer above the safe cap needs --force."
+    "explicit integer >= 2. An integer above the safe cap needs --force."
     ("--line-width",)
 
     force: bool = False

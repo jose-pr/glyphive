@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The `--line-width` help of `create` writes `<=` and `>=`. A console that cannot
+  encode the signs used before (cp1252, for one) showed them as `\u2264` and
+  `\u2265`.
+
 ## [0.4.1] - 2026-10-21
 
 ### Changed
