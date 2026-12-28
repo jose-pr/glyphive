@@ -558,6 +558,16 @@ def redact_identity(text: "ty.Optional[str]") -> "ty.Optional[str]":
     return text
 
 
+def version_label(text: str) -> str:
+    """Write a kernel release or platform string so it reads as no IPv4 address.
+
+    Every third dot of a dotted number becomes ``_``: ``6.18.40.1-microsoft``
+    is ``6.18.40_1-microsoft``. Not for operator text, which may hold a real
+    address: that goes through :func:`redact_identity`.
+    """
+    return re.sub(r"(\d+\.\d+\.\d+)\.(?=\d)", r"\1_", text)
+
+
 def machine_class(label: str = DEFAULT_HOST_LABEL) -> "ty.Dict[str, ty.Any]":
     """Describe the machine a run executed on by CLASS, never by identity.
 
@@ -576,7 +586,7 @@ def machine_class(label: str = DEFAULT_HOST_LABEL) -> "ty.Dict[str, ty.Any]":
     return {
         "label": redact_identity(label) or DEFAULT_HOST_LABEL,
         "system": platform.system(),
-        "release": platform.release(),
+        "release": version_label(platform.release()),
         "arch": platform.machine(),
         "cpu_count": os.cpu_count(),
     }
@@ -632,7 +642,7 @@ def build_result(
         "glyphive_version": glyphive.__version__,
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "python": platform.python_version(),
-        "platform": platform.platform(),
+        "platform": version_label(platform.platform()),
         "git": git_metadata(),
         "provenance": {
             "machine": machine_class(host_label),

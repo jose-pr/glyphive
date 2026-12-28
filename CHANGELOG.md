@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The `--line-width` help of `create` writes `<=` and `>=`. A console that cannot
   encode the signs used before (cp1252, for one) showed them as `\u2264` and
   `\u2265`.
+- Benchmark results no longer record a kernel release with four dotted numbers
+  (WSL2, some RHEL builds) in a form that reads as an IPv4 address:
+  `benchmarks/run.py` and `benchmarks/e2e_grid.py` write the third dot as `_`
+  (`6.18.40_1-microsoft-standard-WSL2+`).
 
 ## [0.4.1] - 2026-10-21
 

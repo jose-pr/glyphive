@@ -48,6 +48,10 @@ engine and dependency versions — and never what identifies the particular box
 it ran on: no hostname, no IP address, no `user@host`, no per-user filesystem
 path.
 
+A kernel release with four dotted numbers (WSL2, some RHEL builds) reads as an
+IPv4 address, so both writers record every third dot of such a run as `_`: a
+WSL2 kernel is written like `6.18.40_1-microsoft`.
+
 `benchmarks/e2e_grid.py` enforces this at the writing end: it records
 `provenance.machine` from `machine_class()`, has no code path that can reach a
 hostname API, and redacts any address an operator puts in `--host-label`.

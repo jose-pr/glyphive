@@ -31,6 +31,7 @@ if str(_BENCHMARKS_DIR) not in sys.path:
     sys.path.insert(0, str(_BENCHMARKS_DIR))
 
 import e2e_grid  # noqa: E402
+import run  # noqa: E402
 
 RESULTS_DIR = _BENCHMARKS_DIR / "results"
 
@@ -64,9 +65,12 @@ _IDENTITY_SCANS = (
         "root@203.0.113.7 (Rocky 9)",
         "build box at 192.0.2.10",
         "ci@runners.example.com",
+        "203.0.113.7-node",
+        "vm 192.0.2.10-microsoft-standard",
     ],
 )
 def test_redact_identity_removes_addresses(raw):
+    assert any(pattern.search(raw) for _, pattern in _IDENTITY_SCANS), raw
     cleaned = e2e_grid.redact_identity(raw)
     assert not _IPV4.search(cleaned), cleaned
     assert not _USER_AT_HOST.search(cleaned), cleaned
@@ -155,6 +159,41 @@ def test_build_result_provenance_carries_no_machine_identity():
         assert not pattern.search(blob), f"{label} in harness output: {blob}"
     assert platform.node() not in blob
     assert socket.gethostname() not in blob
+
+
+@pytest.mark.parametrize(
+    "release, recorded",
+    [
+        ("9.8.7.6-fake-standard-WSL2+", "9.8.7_6-fake-standard-WSL2+"),
+        ("5.14.0-503.23.1.0.1.el9_5.x86_64", "5.14.0-503.23.1_0.1.el9_5.x86_64"),
+        ("6.8.0-1017-fake", "6.8.0-1017-fake"),
+    ],
+)
+def test_a_kernel_release_is_not_recorded_as_an_address(
+    monkeypatch, release, recorded
+):
+    platform_name = f"Linux-{release}-x86_64-with-glibc2.39"
+    monkeypatch.setattr(platform, "release", lambda: release)
+    monkeypatch.setattr(platform, "platform", lambda: platform_name)
+
+    grid = e2e_grid.build_result(
+        "provenance-shape-check",
+        [],
+        repeat=1,
+        corpus=[],
+        host_label="bench-vm 203.0.113.7-node",
+    )
+    core = run.build_result("provenance-shape-check", {})
+
+    assert grid["provenance"]["machine"]["release"] == recorded
+    assert grid["provenance"]["machine"]["label"] == (
+        f"bench-vm {e2e_grid.REDACTED}-node"
+    )
+    for result in (grid, core):
+        assert result["platform"] == f"Linux-{recorded}-x86_64-with-glibc2.39"
+        blob = json.dumps(result)
+        for label, pattern in _IDENTITY_SCANS:
+            assert not pattern.search(blob), f"{label} in harness output: {blob}"
 
 
 # --------------------------------------------------------------------------- #

@@ -33,6 +33,7 @@ from importlib.metadata import PackageNotFoundError, version
 from pathapi import Path
 
 import glyphive
+from e2e_grid import version_label
 from glyphive.codec import Base16GCodec
 from glyphive.layout import paginate
 
@@ -180,7 +181,7 @@ def build_result(
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "python": platform.python_version(),
         "python_implementation": platform.python_implementation(),
-        "platform": platform.platform(),
+        "platform": version_label(platform.platform()),
         "processor": platform.processor() or platform.machine(),
         "dependencies": {
             "pathapi": _distribution_version("pathapi"),
